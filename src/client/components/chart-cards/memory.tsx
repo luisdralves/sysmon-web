@@ -8,7 +8,7 @@ export const Memory = () => {
   const isSi = useAtomValue(siAtom);
 
   if (!staticData) {
-    return <div />;
+    return null;
   }
 
   return (

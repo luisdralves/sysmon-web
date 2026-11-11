@@ -2,7 +2,7 @@ const prefixes = ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
 
 export type FormatOptions = { decimals?: number; prefix?: boolean; si?: boolean; units?: string };
 
-export const formatValue = (value: number, { decimals = 1, prefix = true, si, units = 'B' }: FormatOptions = {}) => {
+export const formatValue = (value: number | null, { decimals = 1, prefix = true, si, units = 'B' }: FormatOptions = {}) => {
   if (!value) {
     return `0\u2009${units}`;
   }

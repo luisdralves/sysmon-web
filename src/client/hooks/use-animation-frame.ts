@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react';
 
 export const useAnimationFrame = (callback: (dt: number) => void, fps?: number) => {
   const ignored = useRef(0);
-  const requestRef = useRef<number>();
-  const previousTimeRef = useRef<number>();
+  const requestRef = useRef<number>(undefined);
+  const previousTimeRef = useRef<number>(undefined);
   const highFps = useAtomValue(highFpsAtom);
   const autoFps = fps ?? (highFps ? 30 : 4);
 

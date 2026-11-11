@@ -5,16 +5,19 @@ export const Cpu = () => {
   const { data: staticData } = useQuery<StaticData>({ queryKey: ['static'] });
 
   if (!staticData) {
-    return <div />;
+    return null;
   }
+
+  const { brand, cores, threads } = staticData.cpu;
+  const details = [cores && `${cores} cores`, `${threads} threads`].filter(Boolean);
 
   return (
     <ChartCard
       title='CPU'
       subtitle={
         <h3>
-          {staticData.cpu.brand}
-          <small>{` (${staticData.cpu.threads} threads)`}</small>
+          {brand}
+          <small>{` (${details.join(', ')})`}</small>
         </h3>
       }
       domain={[0, 100]}

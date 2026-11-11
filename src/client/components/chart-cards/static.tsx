@@ -27,7 +27,9 @@ const formatUptime = (value: number) => {
   return `${formatted}${hours}:${minutes}:${seconds}`;
 };
 
-const Uptime = ({ boot_time }: Pick<StaticData, 'boot_time'>) => {
+const formatHardware = ({ vendor, name }: HardwareInfo) => [vendor, name].filter(Boolean).join(' ');
+
+const Uptime = ({ boot_time }: { boot_time: number }) => {
   const [uptime, setUptime] = useState(formatUptime(Date.now() / 1000 - boot_time));
 
   useAnimationFrame(() => setUptime(formatUptime(Date.now() / 1000 - boot_time)), 1);
@@ -48,6 +50,9 @@ export const Static = () => {
 
   useSetTheme(dark);
 
+  const product = staticData && formatHardware(staticData.product);
+  const motherboard = staticData && formatHardware(staticData.motherboard);
+
   return (
     staticData && (
       <div>
@@ -59,7 +64,22 @@ export const Static = () => {
         </h3>
 
         <small>Kernel</small>
-        <h3>{staticData.kernel_version}</h3>
+        <h3>{staticData.kernel_long_version ?? staticData.kernel_version}</h3>
+
+        {product && (
+          <>
+            <small>Machine</small>
+            <h3>{product}</h3>
+          </>
+        )}
+
+        {motherboard && (
+          <>
+            <small>Motherboard</small>
+            <h3>{motherboard}</h3>
+          </>
+        )}
+
         {staticData.boot_time && <Uptime boot_time={staticData.boot_time} />}
 
         <div className='switches'>

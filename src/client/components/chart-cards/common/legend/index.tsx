@@ -12,11 +12,11 @@ export type LegendCommonProps = {
 
 export type LegendByKeyProps = LegendCommonProps & {
   dataKey: Exclude<keyof HistorySlice, 'timestamp'>;
-  totals?: number[];
+  totals?: (number | null)[];
 };
 
 export type LegendByDataProps = LegendCommonProps & {
-  values: string[] | number[];
+  values: string[] | (number | null)[];
 };
 
 export const LegendByData = ({ labels, formatOptions, hueOffset = 0, values }: LegendByDataProps) => (

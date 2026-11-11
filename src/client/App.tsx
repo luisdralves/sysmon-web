@@ -6,6 +6,7 @@ import { fetchDynamicData, fetchHistoryData, fetchStaticData } from './api';
 import { historyAtom } from './atoms';
 import { Cpu } from './components/chart-cards/cpu';
 import { Disks } from './components/chart-cards/disks';
+import { Gpu } from './components/chart-cards/gpu';
 import { Memory } from './components/chart-cards/memory';
 import { Network } from './components/chart-cards/network';
 import { Static } from './components/chart-cards/static';
@@ -35,7 +36,7 @@ const Main = () => {
       const maxes = {} as HistoryNormalized['maxes'];
 
       for (const key of ['net', 'disks', 'temps'] as const) {
-        maxes[key] = data.reduce((max, slice) => Math.max(max, ...slice[key]), 0);
+        maxes[key] = data.reduce((max, slice) => Math.max(max, ...slice[key].map(value => value ?? 0)), 0);
       }
 
       history.current = {
@@ -62,7 +63,10 @@ const Main = () => {
         history.current.data.push(data);
 
         for (const key of ['net', 'disks', 'temps'] as const) {
-          history.current.maxes[key] = history.current.data.reduce((max, slice) => Math.max(max, ...slice[key]), 0);
+          history.current.maxes[key] = history.current.data.reduce(
+            (max, slice) => Math.max(max, ...slice[key].map(value => value ?? 0)),
+            0,
+          );
         }
       }
 
@@ -86,6 +90,7 @@ const Main = () => {
         <Network />
         <Disks />
         <Temps />
+        <Gpu />
       </>
     )
   );

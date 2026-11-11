@@ -18,12 +18,13 @@ type Props = {
   hardDomain?: boolean;
   formatOptions?: FormatOptions;
   hueOffset?: number;
+  series?: number[];
 };
 
 const xFromTimestamp = (timestamp: number, width: number) =>
   ((timestamp - Date.now()) / stepPeriod) * (width / stepWindow) + width + (width / stepWindow) * 2;
 
-export const CanvasChart = ({ total, hueOffset = 0, domain, hardDomain, dataKey, formatOptions }: Props) => {
+export const CanvasChart = ({ total, hueOffset = 0, domain, hardDomain, dataKey, formatOptions, series }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null!);
   const history = useAtomValue(historyAtom);
   const [lockedTargetMax, setLockedTargetMax] = useState(domain?.[1] ?? 0);
@@ -59,7 +60,12 @@ export const CanvasChart = ({ total, hueOffset = 0, domain, hardDomain, dataKey,
         return domain[1];
       }
 
-      const historyMax = history.current.maxes[dataKey as keyof typeof history.current.maxes] ?? 0;
+      const historyMax = series
+        ? history.current.data.reduce(
+            (max, slice) => Math.max(max, ...series.map(index => slice[dataKey][index] ?? 0)),
+            0,
+          )
+        : (history.current.maxes[dataKey as keyof typeof history.current.maxes] ?? 0);
 
       if (!domain || historyMax > domain[1]) {
         return historyMax;
@@ -97,7 +103,7 @@ export const CanvasChart = ({ total, hueOffset = 0, domain, hardDomain, dataKey,
     ctx.lineWidth = 2 * window.devicePixelRatio;
 
     const drawSeries = (type: 'fill' | 'stroke') => {
-      for (let i = 0; i < total; i++) {
+      for (const i of series ?? Array.from({ length: total }, (_, index) => index)) {
         if (type === 'fill') ctx.fillStyle = getFillColor(hueOffset + (360 * Number(i)) / total);
         if (type === 'stroke') ctx.strokeStyle = getStrokeColor(hueOffset + (360 * Number(i)) / total);
 

@@ -4,8 +4,8 @@ import { ChartCard } from './common/card';
 export const Temps = () => {
   const { data: staticData } = useQuery<StaticData>({ queryKey: ['static'] });
 
-  if (!staticData) {
-    return <div />;
+  if (!staticData?.components.length) {
+    return null;
   }
 
   return (

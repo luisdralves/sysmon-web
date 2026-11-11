@@ -27,13 +27,13 @@
 
       @media (orientation: landscape) {
         grid-template-columns: repeat(3, 1fr);
-        height: 100vh;
-  
+        grid-auto-rows: calc((100dvh - 3 * 8px) / 2);
+
         > div {
           height: 100%;
         }
       }
-      
+
       @media (orientation: portrait) {
         grid-template-columns: repeat(2, 1fr);
       }

@@ -1,7 +1,6 @@
 use axum::{extract::State, http::Response, response::IntoResponse, routing::get, Router};
 use serde_json::json;
 use std::{
-    iter,
     sync::{Arc, Mutex},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -10,7 +9,7 @@ use sysinfo::{
     RefreshKind, System,
 };
 
-use crate::disks::DiskGroups;
+use crate::disks::DiskStats;
 
 mod disks;
 
@@ -19,7 +18,7 @@ struct HistorySlice {
     cpu: Vec<f32>,
     mem: (u64, u64),
     net: (u64, u64),
-    disks: Vec<u64>,
+    disks: (u64, u64),
     temps: Vec<Option<f32>>,
     gpu: Vec<Option<f32>>,
     gpu_mem: Vec<Option<u64>>,
@@ -29,7 +28,14 @@ struct HistorySlice {
 #[derive(Clone)]
 struct AppState {
     data: Arc<Mutex<Vec<HistorySlice>>>,
-    disk_groups: Arc<Vec<String>>,
+}
+
+impl Default for AppState {
+    fn default() -> Self {
+        AppState {
+            data: Arc::new(Mutex::new(Vec::new())),
+        }
+    }
 }
 
 #[tokio::main]
@@ -44,11 +50,7 @@ async fn main() {
         .parse::<u64>()
         .unwrap();
     let port = std::env::var("SERVER_PORT").unwrap();
-    let mut disk_groups = DiskGroups::new();
-    let app_state = AppState {
-        data: Arc::new(Mutex::new(Vec::new())),
-        disk_groups: Arc::new(disk_groups.labels()),
-    };
+    let app_state = AppState::default();
 
     let router = Router::new()
         .route("/api/static", get(static_sysinfo_get))
@@ -62,6 +64,7 @@ async fn main() {
         let mut components = Components::new_with_refreshed_list().ok();
         let mut networks = Networks::new_with_refreshed_list().unwrap();
         let mut gpus = Gpus::new_with_refreshed_list().ok();
+        let mut disk_stats = DiskStats::new();
         let mut prev_sample_instant = Instant::now();
 
         loop {
@@ -71,7 +74,7 @@ async fn main() {
                 components.refresh(false);
             }
             networks.refresh(true);
-            let disk_usage = disk_groups.refresh();
+            let (disks_read, disks_write) = disk_stats.refresh();
             if let Some(gpus) = gpus.as_mut() {
                 gpus.refresh(false);
             }
@@ -102,22 +105,8 @@ async fn main() {
             let net_down = (net_down as f64 / elapsed_secs) as u64;
             let net_up = (net_up as f64 / elapsed_secs) as u64;
 
-            let (disks_read, disks_write): (Vec<_>, Vec<_>) = disk_usage
-                .iter()
-                .map(|(read, write)| {
-                    (
-                        (*read as f64 / elapsed_secs) as u64,
-                        (*write as f64 / elapsed_secs) as u64,
-                    )
-                })
-                .unzip();
-            let disks_read_total: u64 = disks_read.iter().sum();
-            let disks_write_total: u64 = disks_write.iter().sum();
-            let disks: Vec<_> = iter::once(disks_read_total)
-                .chain(disks_read)
-                .chain(iter::once(disks_write_total))
-                .chain(disks_write)
-                .collect();
+            let disks_read = (disks_read as f64 / elapsed_secs) as u64;
+            let disks_write = (disks_write as f64 / elapsed_secs) as u64;
 
             {
                 let mut data = app_state.data.lock().unwrap();
@@ -142,7 +131,7 @@ async fn main() {
                     cpu: cpu_usage,
                     mem: (mem_usage, swap_usage),
                     net: (net_down, net_up),
-                    disks,
+                    disks: (disks_read, disks_write),
                     temps,
                     gpu: gpu_usage,
                     gpu_mem,
@@ -190,7 +179,7 @@ async fn history_sysinfo_get(State(state): State<AppState>) -> impl IntoResponse
         .unwrap()
 }
 
-async fn static_sysinfo_get(State(state): State<AppState>) -> impl IntoResponse {
+async fn static_sysinfo_get() -> impl IntoResponse {
     let sys = System::new_with_specifics(
         RefreshKind::nothing()
             .with_cpu(CpuRefreshKind::everything())
@@ -238,7 +227,6 @@ async fn static_sysinfo_get(State(state): State<AppState>) -> impl IntoResponse 
                 "total_memory": sys.total_memory(),
                 "total_swap": sys.total_swap(),
                 "net_link_speed": net_link_speed,
-                "disk_groups": state.disk_groups.as_slice(),
                 "cpu": {
                     "name": cpus[0].name(),
                     "vendor_id": cpus[0].vendor_id(),

@@ -24,7 +24,6 @@ type StaticData = {
   motherboard: HardwareInfo;
   name: string | null;
   net_link_speed: [number, number] | null;
-  disk_groups: string[];
   os_version: string | null;
   product: HardwareInfo;
   total_memory: number;
@@ -35,7 +34,7 @@ type HistorySlice = {
   cpu: number[];
   mem: [number, number];
   net: [number, number];
-  disks: number[];
+  disks: [number, number];
   temps: (number | null)[];
   gpu: (number | null)[];
   gpu_mem: (number | null)[];

@@ -13,7 +13,6 @@ type Props = {
   hueOffset?: number;
   dataKey: Exclude<keyof HistorySlice, 'timestamp'>;
   total: number;
-  series?: number[];
 };
 
 export const ChartCard = ({ dataKey, legend, hueOffset = 0, title, subtitle, formatOptions, ...rest }: Props) => {
@@ -33,9 +32,7 @@ export const ChartCard = ({ dataKey, legend, hueOffset = 0, title, subtitle, for
         />
       )}
 
-      {rest.series?.length !== 0 && (
-        <CanvasChart dataKey={dataKey} hueOffset={hueOffset} formatOptions={formatOptions} {...rest} />
-      )}
+      <CanvasChart dataKey={dataKey} hueOffset={hueOffset} formatOptions={formatOptions} {...rest} />
     </div>
   );
 };

@@ -8,17 +8,27 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     container:
-      image: rust:latest
+      image: rust:1.100.1-trixie
       volumes:
         - /var/www/sysmon-web:/deploy
         - /opt/sysmon-web:/deploy-bin
     steps:
+      # Node is only here so the runner can execute actions/checkout. Bun uses the baseline
+      # build because the runner host's CPU isn't guaranteed to support AVX2.
       - name: Install Bun and Node
+        env:
+          NODE_VERSION: 26.15.1
+          NODE_SHA256: 382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae
+          BUN_VERSION: 1.4.5
+          BUN_SHA256: dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463
         run: |
-          NODE_TAR=$(curl -fsSL https://nodejs.org/dist/latest-v24.x/ | grep -oE 'node-v[0-9.]+-linux-x64\.tar\.xz' | head -1)
-          curl -fsSL "https://nodejs.org/dist/latest-v24.x/${NODE_TAR}" | tar -xJ -C /usr/local --strip-components=1
-          curl -fsSL https://bun.sh/install | bash
-          ln -s $HOME/.bun/bin/bun /usr/local/bin/bun
+          curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+          echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1
+          curl -fsSLo /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64-baseline.zip"
+          echo "${BUN_SHA256}  /tmp/bun.zip" | sha256sum -c -
+          unzip -j /tmp/bun.zip -d /usr/local/bin
+          chmod +x /usr/local/bin/bun
 
       - uses: actions/checkout@v4
 
@@ -29,6 +39,9 @@ jobs:
         run: bun run tsc && bun run vite build
         env:
           SERVER_DEPLOY_URL: ${{ vars.SERVER_DEPLOY_URL }}
+          SERVER_STEPS: ${{ vars.SERVER_STEPS }}
+          SERVER_REFRESH_INTERVAL: ${{ vars.SERVER_REFRESH_INTERVAL }}
+          CLIENT_REFETCH_INTERVAL: ${{ vars.CLIENT_REFETCH_INTERVAL }}
 
       - name: Build backend
         run: cargo build --release

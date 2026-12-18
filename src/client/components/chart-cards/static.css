@@ -1,7 +1,28 @@
+/* `#root >` to outrank `#root > div`, whose min-height: max-content would let the card outgrow its fixed landscape row instead of letting .static-info scroll */
+#root > .static-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.static-info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 8px 16px;
+  min-height: 0;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 .switches {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 4px 0px;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
 }

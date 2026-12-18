@@ -55,32 +55,34 @@ export const Static = () => {
 
   return (
     staticData && (
-      <div>
+      <div className='static-card'>
         <h2>{staticData.host_name}</h2>
 
-        <small>OS</small>
-        <h3>
-          {staticData.name} {staticData.os_version}
-        </h3>
+        <div className='static-info'>
+          <small>OS</small>
+          <h3>
+            {staticData.name} {staticData.os_version}
+          </h3>
 
-        <small>Kernel</small>
-        <h3>{staticData.kernel_version}</h3>
+          <small>Kernel</small>
+          <h3>{staticData.kernel_version}</h3>
 
-        {product && (
-          <>
-            <small>Machine</small>
-            <h3>{product}</h3>
-          </>
-        )}
+          {product && (
+            <>
+              <small>Machine</small>
+              <h3>{product}</h3>
+            </>
+          )}
 
-        {motherboard && (
-          <>
-            <small>Motherboard</small>
-            <h3>{motherboard}</h3>
-          </>
-        )}
+          {motherboard && (
+            <>
+              <small>Motherboard</small>
+              <h3>{motherboard}</h3>
+            </>
+          )}
 
-        {staticData.boot_time && <Uptime boot_time={staticData.boot_time} />}
+          {staticData.boot_time && <Uptime boot_time={staticData.boot_time} />}
+        </div>
 
         <div className='switches'>
           <Switch

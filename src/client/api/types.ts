@@ -20,7 +20,6 @@ type StaticData = {
   }[];
   host_name: string | null;
   kernel_version: string | null;
-  kernel_long_version: string | null;
   motherboard: HardwareInfo;
   name: string | null;
   net_link_speed: [number, number] | null;

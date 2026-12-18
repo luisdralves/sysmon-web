@@ -64,7 +64,7 @@ export const Static = () => {
         </h3>
 
         <small>Kernel</small>
-        <h3>{staticData.kernel_long_version ?? staticData.kernel_version}</h3>
+        <h3>{staticData.kernel_version}</h3>
 
         {product && (
           <>
